@@ -1,0 +1,260 @@
+# LayerBERT-IPS .gitignore
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# PyTorch model files
+*.pt
+*.pth
+*.ckpt
+*.bin
+
+# TensorFlow model files
+*.h5
+*.pb
+saved_model/
+
+# Data files (PCAP, datasets, etc.)
+*.pcap
+*.pcapng
+*.csv
+*.json.gz
+*.pkl
+*.pickle
+*.parquet
+
+# Processed datasets directory
+processed_data/
+data/
+dataset/
+datasets/
+
+# Training outputs
+checkpoints/
+runs/
+logs/
+results/
+outputs/
+wandb/
+mlruns/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.spyproject
+
+# JupyterLab
+.jupyter/
+.local/
+
+# Conda environment files
+environment.yml
+conda-meta/
+
+# CUDA cache
+.nv/
+
+# Model artifacts
+model_artifacts/
+experiments/
+trials/
+
+# Large data files that shouldn't be tracked
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# Configuration with sensitive data
+config_local.yaml
+secrets.yaml
+.env.local
+
+# Profiling outputs
+*.prof
+profile_output*
+
+# Memory dumps
+*.dump
+*.memory
+
+# Jupyter notebook outputs (if you want to version notebooks without outputs)
+# *.ipynb
+
+# Hydra experiment outputs
+outputs/
+multirun/
+.hydra/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Weights & Biases
+wandb/
+
+# Specific to this project
+attacks_local.txt
+config_private.yaml
+
+# Activation scripts (auto-generated)
+activate_layerbert.sh
+
+# Large result files
+*.png
+*.jpg
+*.pdf
+*.svg
+results/*.png
+results/*.jpg
+results/*.pdf
+
+# Exception: Keep example plots in docs
+!docs/*.png
+!docs/*.jpg
+!examples/*.png
+!examples/*.jpg
+
+# Backup files
+*.backup
+*.old

@@ -1,0 +1,220 @@
+# LayerBERT-IPS Configuration File
+# Complete hyperparameter settings for BERT-based DLL attack detection
+
+# Dataset paths and processing
+data:
+  # Data directories (update these paths for your setup)
+  pretrain_root: "/path/to/700GB/mixed/data"
+  finetune_root: "/path/to/attack/folders"
+  attacks_file: "attacks.txt"
+  output_dir: "./processed_data"
+  
+  # Split PCAP file handling
+  merge_split_pcaps: true  # Automatically merge sequential split files
+  split_file_pattern: ".*_(\\d+)\\.pcap$"  # Regex to detect split files
+
+# Model architecture configuration
+model:
+  # Core BERT parameters
+  vocab_size: 70000
+  hidden_size: 768
+  num_layers: 12
+  num_attention_heads: 12
+  intermediate_size: 3072
+  max_position_embeddings: 512
+  
+  # Protocol-aware embeddings
+  num_protocol_layers: 5  # SPECIAL, L2, L3, L4, L7
+  num_protocol_types: 50  # Ethernet, ARP, CDP, IP, TCP, UDP, etc.
+  num_segments: 2
+  
+  # Regularization
+  dropout: 0.1
+  attention_dropout: 0.1
+  activation: "gelu"
+  layer_norm_eps: 1.0e-12
+  
+  # Classification
+  num_classes: 14  # 1 benign + 13 DLL attacks
+
+# Sliding window configuration
+window:
+  size: 10  # Number of packets per window
+  stride: 1  # Sliding stride (1 = slide by 1 packet)
+
+# Pretraining configuration
+pretrain:
+  # Training parameters
+  epochs: 10
+  batch_size: 32  # Optimized for RTX 4070 (8GB VRAM)
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  mixed_precision: true  # FP16 training for memory efficiency
+  
+  # Checkpointing
+  save_steps: 5000  # Save checkpoint every 5000 steps
+  log_steps: 100    # Log metrics every 100 steps
+  
+  # Multi-task learning weights
+  mfm_weight: 1.0   # Masked Field Model
+  fpt_weight: 0.5   # Flowlet Prediction Task
+  pfcc_weight: 0.3  # Protocol Field Consistency Check
+  qrm_weight: 0.3   # Query-Response Matching
+  
+  # Masking strategy for MFM
+  mask_prob: 0.15
+  key_field_mask_ratio: 0.5  # 50% masks on key fields (IPs, MACs, ports)
+
+# Fine-tuning configuration
+finetune:
+  # Training parameters
+  epochs: 20
+  batch_size: 32
+  
+  # Different learning rates for different components
+  learning_rate:
+    encoder: 1.0e-5     # Lower LR for pretrained encoder
+    classifier: 5.0e-5  # Higher LR for randomly initialized classifier head
+  
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  mixed_precision: true
+  
+  # Early stopping
+  early_stopping_patience: 4  # Stop if val F1 doesn't improve for 4 epochs
+  
+  # Focal loss parameters for class imbalance
+  focal_alpha: 0.25
+  focal_gamma: 2.0
+  use_class_weights: true
+
+# Data processing configuration
+processing:
+  max_packet_bytes: 64  # Extract first 64 bytes from network layer
+  num_workers: 4
+  merge_cdp_lldp: true  # Treat CDP and LLDP as same protocol type
+
+# Hardware optimization
+hardware:
+  device: "cuda"  # "cuda" or "cpu"
+  gpu_id: 0
+  num_workers: 4
+  pin_memory: true
+
+# Checkpointing and model persistence
+checkpoint:
+  save_dir: "./checkpoints"
+  resume_from_checkpoint: false
+  checkpoint_path: null  # Path to resume from (if resume_from_checkpoint is true)
+
+# Logging and monitoring
+logging:
+  tensorboard_dir: "./runs"
+  log_level: "INFO"
+
+# Evaluation configuration
+evaluation:
+  test_batch_size: 64
+  num_classes: 14
+  target_f1: 0.997  # Target F1 score (99.7%)
+
+# Visualization settings
+visualization:
+  save_dir: "./results"
+  dpi: 300
+  format: "png"
+  generate_all: true
+
+# Security testing (data poisoning)
+security:
+  poison_rates: [0.05, 0.10, 0.15, 0.20]  # Poisoning percentages to test
+  defense_method: "label_smoothing"
+  label_smoothing_alpha: 0.1
+
+# Ablation study configuration
+ablation:
+  variants:
+    - "full"                    # Complete model (baseline)
+    - "no_protocol_type"        # Without protocol type embeddings
+    - "no_protocol_layer"       # Without protocol layer embeddings  
+    - "random_tokenization"     # FlowletFormer-style tokenization
+    - "no_pretraining"         # Random initialization
+    - "single_packet"          # No sliding window
+  
+  training_epochs: 8  # Shorter training for ablation variants
+
+# Explainability analysis
+explainability:
+  max_samples_per_class: 5     # Attention visualization samples
+  gradient_samples: 100        # Samples for gradient-based importance
+  tsne_samples: 2000          # Samples for t-SNE embedding visualization
+  attention_head_samples: 200  # Samples for head specialization analysis
+
+# Protocol mapping (for reference)
+protocol_mappings:
+  layers:
+    SPECIAL: 0
+    L2: 1      # Ethernet, ARP, CDP, STP, VLAN
+    L3: 2      # IP, ICMP
+    L4: 3      # TCP, UDP
+    L7: 4      # HTTP, DNS, DHCP
+  
+  types:
+    ETHERNET: 0
+    ARP: 1
+    IPv4: 2
+    TCP: 3
+    UDP: 4
+    CDP: 5
+    STP: 6
+    DHCP: 7
+    DNS: 8
+    HTTP: 9
+    HTTPS: 10
+    ICMP: 11
+    LLDP: 12
+    VLAN: 13
+    RAW: 99    # Fallback for unparseable packets
+
+# Attack class mappings (14 classes total)
+attack_classes:
+  0: "benign"
+  1: "ARP Spoof" 
+  2: "ARP Poisoning"
+  3: "CAM Table Flooding"
+  4: "CDP Attack"
+  5: "STP Attack"
+  6: "DHCP Starvation"
+  7: "DHCP Spoofing"
+  8: "VLAN Attack"
+  9: "Impersonation Attack"
+  10: "Switch Spoofing (type 1)"
+  11: "Switch Spoofing (type 2)"
+  12: "Additional Attack 1"
+  13: "Additional Attack 2"
+
+# Advanced training settings
+advanced:
+  # Gradient accumulation (if needed for larger effective batch size)
+  gradient_accumulation_steps: 1
+  
+  # Model compilation (PyTorch 2.0+)
+  compile_model: false
+  
+  # Memory optimization
+  gradient_checkpointing: false  # Enable if running out of memory
+  
+  # Deterministic training
+  use_deterministic_algorithms: true
+  
+  # Data loading optimization
+  persistent_workers: true
+  prefetch_factor: 2
+
+# Reproducibility
+reproducibility:
+  seed: 42
+  deterministic: true
